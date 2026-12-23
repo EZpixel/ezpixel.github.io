@@ -13,7 +13,7 @@
     <link rel="icon" type="image/png" href="assets/blunday-icon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Lilita+One&family=MedievalSharp&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
     <style>
         :root {
             --sky-top:    #1a0a3c;
@@ -59,6 +59,68 @@
             animation: drift 18s ease-in-out infinite alternate;
         }
         @keyframes drift { to { transform: translateY(-40px); } }
+
+        /* ── Themes ─────────────────────────────────────────────
+           The script at the bottom sets data-theme on <body> to the game in
+           the middle of the screen. Each game has its own backdrop, which
+           fades in over the default sky. */
+        .backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+            opacity: 0;
+            visibility: hidden;
+            background-size: cover;
+            background-position: center;
+            transition: opacity 0.9s ease, visibility 0s 0.9s;
+        }
+        .backdrop.duchy { background-color: #1c0d0b; }
+        .backdrop.spearfall { background-color: #06405c; }
+        .art-ready .backdrop.duchy {
+            background-image: linear-gradient(180deg, rgba(28, 10, 8, 0.30), rgba(28, 10, 8, 0.62)),
+                              url("assets/duchy-of-thorns-backdrop.jpg");
+        }
+        .art-ready .backdrop.spearfall {
+            background-image: linear-gradient(180deg, rgba(4, 60, 86, 0.05), rgba(3, 34, 56, 0.45)),
+                              url("assets/spearfall-backdrop.jpg");
+        }
+        [data-theme="duchy"] .backdrop.duchy,
+        [data-theme="spearfall"] .backdrop.spearfall {
+            opacity: 1;
+            visibility: visible;
+            transition: opacity 0.9s ease, visibility 0s;
+        }
+        .sky { transition: opacity 0.9s ease; }
+        [data-theme] .sky { opacity: 0; }
+
+        /* Embers over the duchy, bubbles in the sea */
+        .backdrop span {
+            position: absolute;
+            bottom: -40px;
+            border-radius: 50%;
+            animation: rise 12s linear infinite;
+        }
+        .duchy span {
+            width: 5px;
+            height: 5px;
+            background: #ffb04a;
+            box-shadow: 0 0 10px 3px rgba(255, 110, 30, 0.75);
+        }
+        .spearfall span {
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255, 255, 255, 0.65);
+            background: radial-gradient(circle at 32% 30%, rgba(255, 255, 255, 0.75) 0 12%, rgba(255, 255, 255, 0.10) 30%);
+        }
+        @keyframes rise {
+            0%   { transform: translate(0, 0); opacity: 0; }
+            10%  { opacity: 1; }
+            50%  { transform: translate(26px, -55vh); }
+            90%  { opacity: 0.8; }
+            100% { transform: translate(-14px, -110vh); opacity: 0; }
+        }
 
         a { color: var(--gold); }
 
@@ -207,14 +269,14 @@
         .features li {
             display: flex;
             gap: 12px;
-            align-items: flex-start;
+            align-items: center;
             background: rgba(0, 0, 0, 0.18);
             border-radius: 14px;
             padding: 12px 14px;
             color: var(--muted);
         }
         .features li strong { color: var(--text); display: block; }
-        .features .emoji { font-size: 22px; line-height: 1.2; }
+        .features .icon { flex: none; width: 52px; height: 52px; object-fit: contain; }
 
         /* ── Upcoming games ─────────────────────────────────── */
         .section-head { text-align: center; }
@@ -223,7 +285,39 @@
             text-shadow: 0 3px 0 var(--ink);
         }
         .section-head p { margin: 10px 0 0; color: var(--muted); }
-        .upcoming .game:last-child { margin-top: -24px; }
+        /* Room around the cards, so the backdrop of each game shows */
+        .upcoming .game { margin: 48px 0 0; }
+        .upcoming .game + .game { margin-top: 34vh; }
+        .upcoming { margin-bottom: 24vh; }
+
+        #duchy-of-thorns {
+            --text:      #fbeed6;
+            --muted:     #dcc6a6;
+            --gold:      #f0b954;
+            --ink:       #2a0d0a;
+            --card:      rgba(36, 15, 12, 0.90);
+            --card-line: rgba(224, 160, 70, 0.55);
+            color: var(--text);
+            border-radius: 6px;
+            box-shadow: 0 0 0 5px rgba(30, 11, 9, 0.85), 0 0 0 6px rgba(224, 160, 70, 0.35), 0 24px 60px rgba(0, 0, 0, 0.6);
+        }
+        #duchy-of-thorns h2 { font-family: 'MedievalSharp', 'Fredoka', serif; font-weight: 400; color: var(--gold); font-size: 42px; }
+        #duchy-of-thorns .features li { border-radius: 4px; background: rgba(120, 26, 18, 0.30); border-left: 3px solid #b3261c; }
+        #duchy-of-thorns .status { border-radius: 4px; }
+
+        #spearfall {
+            --text:      #ffffff;
+            --muted:     #cdeaf3;
+            --gold:      #ffd84f;
+            --ink:       #0b2a42;
+            --card:      rgba(5, 58, 84, 0.88);
+            --card-line: rgba(140, 235, 250, 0.45);
+            color: var(--text);
+            border-radius: 32px;
+            box-shadow: 0 24px 60px rgba(0, 30, 50, 0.5);
+        }
+        #spearfall h2 { font-family: 'Lilita One', 'Fredoka', sans-serif; font-weight: 400; color: var(--gold); font-size: 42px; letter-spacing: 1px; text-shadow: 0 3px 0 var(--ink); }
+        #spearfall .features li { border-radius: 20px; background: rgba(60, 200, 225, 0.16); }
         .status {
             display: inline-block;
             margin-top: 8px;
@@ -298,6 +392,8 @@
 
         @media (prefers-reduced-motion: reduce) {
             .sky span, .badges img { animation: none; }
+            .backdrop span { display: none; }
+            .backdrop, .sky { transition: none; }
             html { scroll-behavior: auto; }
         }
     </style>
@@ -309,6 +405,43 @@
         <span style="left:70%; top:46%; width:110px; height:110px; animation-delay:-9s"></span>
         <span style="left:12%; top:64%; width:46px;  height:46px; animation-delay:-6s"></span>
         <span style="left:44%; top:88%; width:80px;  height:80px; animation-delay:-2s"></span>
+    </div>
+
+    <div class="backdrop duchy" aria-hidden="true">
+        <span style="left:2%; width:4px; height:4px; animation-duration:11s; animation-delay:-7s"></span>
+        <span style="left:6%; width:3px; height:3px; animation-duration:15s; animation-delay:-12s"></span>
+        <span style="left:17%; width:3px; height:3px; animation-duration:11s; animation-delay:-5s"></span>
+        <span style="left:20%; width:4px; height:4px; animation-duration:17s; animation-delay:-2s"></span>
+        <span style="left:25%; width:6px; height:6px; animation-duration:15s; animation-delay:-11s"></span>
+        <span style="left:32%; width:3px; height:3px; animation-duration:15s; animation-delay:-9s"></span>
+        <span style="left:38%; width:3px; height:3px; animation-duration:12s; animation-delay:-6s"></span>
+        <span style="left:43%; width:6px; height:6px; animation-duration:15s; animation-delay:-14s"></span>
+        <span style="left:47%; width:5px; height:5px; animation-duration:13s; animation-delay:-12s"></span>
+        <span style="left:51%; width:3px; height:3px; animation-duration:17s; animation-delay:-4s"></span>
+        <span style="left:59%; width:4px; height:4px; animation-duration:18s; animation-delay:-5s"></span>
+        <span style="left:63%; width:4px; height:4px; animation-duration:14s; animation-delay:-8s"></span>
+        <span style="left:70%; width:6px; height:6px; animation-duration:14s; animation-delay:-13s"></span>
+        <span style="left:76%; width:6px; height:6px; animation-duration:17s; animation-delay:-3s"></span>
+        <span style="left:83%; width:6px; height:6px; animation-duration:17s; animation-delay:-10s"></span>
+        <span style="left:88%; width:3px; height:3px; animation-duration:15s; animation-delay:-9s"></span>
+        <span style="left:94%; width:3px; height:3px; animation-duration:12s; animation-delay:-11s"></span>
+        <span style="left:97%; width:5px; height:5px; animation-duration:10s; animation-delay:-1s"></span>
+    </div>
+    <div class="backdrop spearfall" aria-hidden="true">
+        <span style="left:6%; width:21px; height:21px; animation-duration:15s; animation-delay:-14s"></span>
+        <span style="left:7%; width:25px; height:25px; animation-duration:16s; animation-delay:-7s"></span>
+        <span style="left:21%; width:20px; height:20px; animation-duration:17s; animation-delay:-2s"></span>
+        <span style="left:25%; width:12px; height:12px; animation-duration:13s; animation-delay:-8s"></span>
+        <span style="left:31%; width:12px; height:12px; animation-duration:9s; animation-delay:-8s"></span>
+        <span style="left:41%; width:11px; height:11px; animation-duration:16s; animation-delay:-2s"></span>
+        <span style="left:43%; width:10px; height:10px; animation-duration:15s; animation-delay:-13s"></span>
+        <span style="left:57%; width:12px; height:12px; animation-duration:11s; animation-delay:-9s"></span>
+        <span style="left:61%; width:25px; height:25px; animation-duration:12s; animation-delay:-8s"></span>
+        <span style="left:69%; width:25px; height:25px; animation-duration:11s; animation-delay:-10s"></span>
+        <span style="left:74%; width:13px; height:13px; animation-duration:17s; animation-delay:-3s"></span>
+        <span style="left:81%; width:9px; height:9px; animation-duration:10s; animation-delay:-6s"></span>
+        <span style="left:88%; width:20px; height:20px; animation-duration:9s; animation-delay:-3s"></span>
+        <span style="left:95%; width:17px; height:17px; animation-duration:16s; animation-delay:-8s"></span>
     </div>
 
     <div class="wrap">
@@ -355,13 +488,13 @@
                     </div>
                 </div>
                 <ul class="features">
-                    <li><span class="emoji" aria-hidden="true">🚀</span>
+                    <li><img class="icon" src="assets/icons/blunday-powerups.webp" width="52" height="52" alt="" loading="lazy">
                         <span><strong>Power-ups</strong>Jetpacks, spring boots, umbrellas, magnets and stars.</span></li>
-                    <li><span class="emoji" aria-hidden="true">💰</span>
+                    <li><img class="icon" src="assets/icons/blunday-upgrades.webp" width="52" height="52" alt="" loading="lazy">
                         <span><strong>Upgrades</strong>Turn your gold into higher jumps, more fuel and a Ctrl+Z Jetpack.</span></li>
-                    <li><span class="emoji" aria-hidden="true">🎩</span>
+                    <li><img class="icon" src="assets/icons/blunday-wardrobe.webp" width="52" height="52" alt="" loading="lazy">
                         <span><strong>Wardrobe</strong>Hats, glasses, colours and emotes, because a cube has feelings too.</span></li>
-                    <li><span class="emoji" aria-hidden="true">🏆</span>
+                    <li><img class="icon" src="assets/icons/blunday-play-games.webp" width="52" height="52" alt="" loading="lazy">
                         <span><strong>Google Play Games</strong>Achievements, a high-score leaderboard and cloud saves.</span></li>
                 </ul>
             </div>
@@ -379,7 +512,7 @@
                 <p>Two new worlds are in the works.</p>
             </div>
 
-            <article class="game" id="duchy-of-thorns">
+            <article class="game" id="duchy-of-thorns" data-game="duchy" data-color="#1c0d0b">
                 <img class="feature" src="assets/duchy-of-thorns-banner.jpg" width="2048" height="1000" loading="lazy"
                      alt="A knight of the blue Duchy raises his sword against the corrupted high king, a horned giant in black armour holding a burning red orb, with their armies behind them.">
                 <div class="game-body">
@@ -396,19 +529,19 @@
                         <span class="status">In development for Android and Windows</span>
                     </div>
                     <ul class="features">
-                        <li><span class="emoji" aria-hidden="true">🏕️</span>
+                        <li><img class="icon" src="assets/icons/duchy-defend.webp" width="52" height="52" alt="" loading="lazy">
                             <span><strong>Defend your camp</strong>Hold out against wave after wave of the king’s forces.</span></li>
-                        <li><span class="emoji" aria-hidden="true">⚔️</span>
+                        <li><img class="icon" src="assets/icons/duchy-path.webp" width="52" height="52" alt="" loading="lazy">
                             <span><strong>Choose your path</strong>Fight as a warrior, ranger or mage, and grow a shared skill tree.</span></li>
-                        <li><span class="emoji" aria-hidden="true">🛡️</span>
+                        <li><img class="icon" src="assets/icons/duchy-troops.webp" width="52" height="52" alt="" loading="lazy">
                             <span><strong>Lead your troops</strong>Footmen and archers fight at your side.</span></li>
-                        <li><span class="emoji" aria-hidden="true">🌹</span>
+                        <li><img class="icon" src="assets/icons/duchy-crown.webp" width="52" height="52" alt="" loading="lazy">
                             <span><strong>Take back the realm</strong>Bring the fight to the corrupted king.</span></li>
                     </ul>
                 </div>
             </article>
 
-            <article class="game" id="spearfall">
+            <article class="game" id="spearfall" data-game="spearfall" data-color="#06405c">
                 <img class="feature" src="assets/spearfall-banner.jpg" width="2048" height="1000" loading="lazy"
                      alt="A spearfisher in a blue wetsuit glides over a coral reef towards a shark, above an open treasure chest full of gold, with a sunken ship behind.">
                 <div class="game-body">
@@ -425,13 +558,13 @@
                         <span class="status">In development for Android and Windows</span>
                     </div>
                     <ul class="features">
-                        <li><span class="emoji" aria-hidden="true">🤿</span>
+                        <li><img class="icon" src="assets/icons/spearfall-dive.webp" width="52" height="52" alt="" loading="lazy">
                             <span><strong>Dive</strong>Watch your air, and make it back to the boat in time.</span></li>
-                        <li><span class="emoji" aria-hidden="true">🐟</span>
+                        <li><img class="icon" src="assets/icons/spearfall-fish.webp" width="52" height="52" alt="" loading="lazy">
                             <span><strong>Fish</strong>From quick little sardines to things that hunt you back.</span></li>
-                        <li><span class="emoji" aria-hidden="true">💎</span>
+                        <li><img class="icon" src="assets/icons/spearfall-treasure.webp" width="52" height="52" alt="" loading="lazy">
                             <span><strong>Find treasure</strong>The sea keeps what it takes, until you find it.</span></li>
-                        <li><span class="emoji" aria-hidden="true">🔱</span>
+                        <li><img class="icon" src="assets/icons/spearfall-upgrade.webp" width="52" height="52" alt="" loading="lazy">
                             <span><strong>Upgrade</strong>Turn your catch into better spearguns and gear.</span></li>
                     </ul>
                 </div>
@@ -465,6 +598,31 @@
 
     <script>
         document.getElementById('year').textContent = new Date().getFullYear();
+
+        // Switch the page's theme to the game in the middle of the screen.
+        const games = [...document.querySelectorAll('[data-game]')];
+        const barColor = document.querySelector('meta[name="theme-color"]');
+        const defaultColor = barColor.content;
+        function updateTheme() {
+            const middle = innerHeight / 2, reach = innerHeight * 0.17;
+            const game = games.find(g => {
+                const box = g.getBoundingClientRect();
+                return box.top - reach <= middle && box.bottom + reach > middle;
+            });
+            const theme = game ? game.dataset.game : '';
+            if (theme === (document.body.dataset.theme || '')) return;
+            if (theme) document.body.dataset.theme = theme;
+            else delete document.body.dataset.theme;
+            barColor.content = game ? game.dataset.color : defaultColor;
+        }
+        addEventListener('scroll', updateTheme, { passive: true });
+        addEventListener('resize', updateTheme);
+        // The backdrops load last, so they don't slow down the first view.
+        addEventListener('load', () => {
+            document.body.classList.add('art-ready');
+            updateTheme();
+        });
+        updateTheme();
     </script>
 </body>
 </html>
