@@ -706,11 +706,15 @@
 
         // Switch the page's theme to the game in the middle of the screen.
         const games = [...document.querySelectorAll('[data-game]')];
+        const about = document.getElementById('about');
         const barColor = document.querySelector('meta[name="theme-color"]');
         const defaultColor = barColor.content;
         function updateTheme() {
             const middle = innerHeight / 2, reach = innerHeight * 0.17;
-            const game = games.find(g => {
+            // On a tall window the page ends before the last game leaves the middle,
+            // so the default sky also returns once the whole About section is in view.
+            const atEnd = about.getBoundingClientRect().bottom <= innerHeight;
+            const game = !atEnd && games.find(g => {
                 const box = g.getBoundingClientRect();
                 return box.top - reach <= middle && box.bottom + reach > middle;
             });
