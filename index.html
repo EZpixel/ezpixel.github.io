@@ -123,6 +123,26 @@
             100% { transform: translate(-14px, -110vh); opacity: 0; }
         }
 
+        /* Riches raining down around Blunday, drawn as in the game */
+        .loot { transition: opacity 0.9s ease; }
+        .past-games .loot { opacity: 0; }
+        .loot img {
+            position: absolute;
+            top: -60px;
+            opacity: 0.9;
+            animation: fall 18s linear infinite;
+        }
+        .loot img.far { opacity: 0.3; }
+        @keyframes fall {
+            0%   { transform: translate(0, 0) rotate(-14deg); }
+            25%  { transform: translate(14px, calc(25vh + 30px)) rotate(12deg); }
+            50%  { transform: translate(0, calc(50vh + 60px)) rotate(-10deg); }
+            75%  { transform: translate(-14px, calc(75vh + 90px)) rotate(14deg); }
+            100% { transform: translate(0, calc(100vh + 120px)) rotate(-14deg); }
+        }
+        /* Solid enough to read the text when something falls behind it */
+        #blunday { --card: rgba(42, 34, 92, 0.90); }
+
         a { color: var(--gold); }
 
         .wrap {
@@ -435,6 +455,8 @@
             header { flex-wrap: wrap; gap: 6px 20px; }
             nav { display: flex; flex-wrap: wrap; gap: 4px 16px; }
             nav a { margin-left: 0; }
+            .loot img { opacity: 0.5; scale: 0.75; }
+            .loot img.far, .loot img:nth-child(3n) { display: none; }
             .slides-button { width: 40px; height: 40px; margin-top: -20px; padding: 9px; }
             .slides-button.previous { left: 8px; }
             .slides-button.next { right: 8px; }
@@ -444,7 +466,7 @@
 
         @media (prefers-reduced-motion: reduce) {
             .sky span, .badges img { animation: none; }
-            .backdrop span { display: none; }
+            .backdrop span, .loot { display: none; }
             .backdrop, .sky, .slides .slide { transition: none; }
             html { scroll-behavior: auto; }
         }
@@ -457,6 +479,26 @@
         <span style="left:70%; top:46%; width:110px; height:110px; animation-delay:-9s"></span>
         <span style="left:12%; top:64%; width:46px;  height:46px; animation-delay:-6s"></span>
         <span style="left:44%; top:88%; width:80px;  height:80px; animation-delay:-2s"></span>
+        <div class="loot">
+            <img src="assets/loot/coin.webp" alt="" style="left:87%; width:35px; height:35px; animation-duration:14s; animation-delay:-0s">
+            <img src="assets/loot/bag.webp" alt="" style="left:9%; width:38px; height:38px; animation-duration:16s; animation-delay:-7s">
+            <img src="assets/loot/gem-red.webp" alt="" style="left:96%; width:31px; height:31px; animation-duration:20s; animation-delay:-15s">
+            <img src="assets/loot/coin.webp" alt="" style="left:6%; width:30px; height:30px; animation-duration:18s; animation-delay:-3s">
+            <img src="assets/loot/bar.webp" alt="" style="left:87%; width:50px; height:50px; animation-duration:14s; animation-delay:-1s">
+            <img class="far" src="assets/loot/gem-green.webp" alt="" style="left:36%; width:29px; height:29px; animation-duration:16s; animation-delay:-5s">
+            <img src="assets/loot/coin.webp" alt="" style="left:89%; width:34px; height:34px; animation-duration:17s; animation-delay:-9s">
+            <img src="assets/loot/gem-purple.webp" alt="" style="left:2%; width:31px; height:31px; animation-duration:24s; animation-delay:-3s">
+            <img src="assets/loot/bag.webp" alt="" style="left:86%; width:46px; height:46px; animation-duration:17s; animation-delay:-7s">
+            <img src="assets/loot/coin.webp" alt="" style="left:8%; width:29px; height:29px; animation-duration:21s; animation-delay:-4s">
+            <img src="assets/loot/gem-red.webp" alt="" style="left:90%; width:47px; height:47px; animation-duration:23s; animation-delay:-4s">
+            <img class="far" src="assets/loot/bar.webp" alt="" style="left:53%; width:30px; height:30px; animation-duration:14s; animation-delay:-12s">
+            <img src="assets/loot/coin.webp" alt="" style="left:95%; width:30px; height:30px; animation-duration:15s; animation-delay:-12s">
+            <img src="assets/loot/gem-green.webp" alt="" style="left:11%; width:35px; height:35px; animation-duration:21s; animation-delay:-11s">
+            <img src="assets/loot/coin.webp" alt="" style="left:95%; width:28px; height:28px; animation-duration:17s; animation-delay:-1s">
+            <img src="assets/loot/gem-purple.webp" alt="" style="left:11%; width:30px; height:30px; animation-duration:21s; animation-delay:-2s">
+            <img src="assets/loot/bar.webp" alt="" style="left:86%; width:48px; height:48px; animation-duration:21s; animation-delay:-13s">
+            <img class="far" src="assets/loot/coin.webp" alt="" style="left:71%; width:34px; height:34px; animation-duration:19s; animation-delay:-13s">
+        </div>
     </div>
 
     <div class="backdrop duchy" aria-hidden="true">
@@ -672,6 +714,8 @@
                 const box = g.getBoundingClientRect();
                 return box.top - reach <= middle && box.bottom + reach > middle;
             });
+            // Blunday's riches stop falling below the last game.
+            document.body.classList.toggle('past-games', !game && games[0].getBoundingClientRect().top < 0);
             const theme = game ? game.dataset.game : '';
             if (theme === (document.body.dataset.theme || '')) return;
             if (theme) document.body.dataset.theme = theme;
