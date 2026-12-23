@@ -10,7 +10,8 @@
     <meta property="og:image" content="https://ezpixel.github.io/assets/blunday-feature.png">
     <meta property="og:type" content="website">
     <meta name="theme-color" content="#1a0a3c">
-    <link rel="icon" type="image/png" href="assets/blunday-icon.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon.png">
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Lilita+One&family=MedievalSharp&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
@@ -305,6 +306,53 @@
         #duchy-of-thorns .features li { border-radius: 4px; background: rgba(120, 26, 18, 0.30); border-left: 3px solid #b3261c; }
         #duchy-of-thorns .status { border-radius: 4px; }
 
+        /* The paintings of Duchy of Thorns: they fade over the first one, under the title. */
+        .slides { position: relative; overflow: hidden; touch-action: pan-y; }
+        .slides .slide, .slides-title {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            pointer-events: none;
+        }
+        .slides .slide { opacity: 0; transition: opacity 1.2s ease; }
+        .slides .slide.shown { opacity: 1; }
+        .slides-title { z-index: 1; }
+        .slides-button {
+            position: absolute;
+            z-index: 2;
+            top: 50%;
+            width: 46px;
+            height: 46px;
+            margin-top: -23px;
+            padding: 10px;
+            border: 1px solid var(--card-line);
+            border-radius: 50%;
+            background: rgba(30, 11, 9, 0.62);
+            color: var(--gold);
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .slides-button[hidden], .slides-count[hidden] { display: none; }
+        .slides-button:hover { background: rgba(120, 26, 18, 0.9); }
+        .slides-button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+        .slides-button svg { display: block; width: 100%; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+        .slides-button.previous { left: 14px; }
+        .slides-button.next { right: 14px; }
+        .slides-count {
+            position: absolute;
+            z-index: 2;
+            right: 14px;
+            bottom: 12px;
+            padding: 2px 10px;
+            border-radius: 4px;
+            background: rgba(30, 11, 9, 0.62);
+            color: var(--text);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
         #spearfall {
             --text:      #ffffff;
             --muted:     #cdeaf3;
@@ -387,13 +435,17 @@
             header { flex-wrap: wrap; gap: 6px 20px; }
             nav { display: flex; flex-wrap: wrap; gap: 4px 16px; }
             nav a { margin-left: 0; }
+            .slides-button { width: 40px; height: 40px; margin-top: -20px; padding: 9px; }
+            .slides-button.previous { left: 8px; }
+            .slides-button.next { right: 8px; }
+            .slides-count { right: 8px; bottom: 8px; font-size: 11px; }
             footer .links a { margin: 0 18px 0 0; }
         }
 
         @media (prefers-reduced-motion: reduce) {
             .sky span, .badges img { animation: none; }
             .backdrop span { display: none; }
-            .backdrop, .sky { transition: none; }
+            .backdrop, .sky, .slides .slide { transition: none; }
             html { scroll-behavior: auto; }
         }
     </style>
@@ -513,8 +565,19 @@
             </div>
 
             <article class="game" id="duchy-of-thorns" data-game="duchy" data-color="#1c0d0b">
-                <img class="feature" src="assets/duchy-of-thorns-banner.jpg" width="2048" height="1000" loading="lazy"
-                     alt="A knight of the blue Duchy raises his sword against the corrupted high king, a horned giant in black armour holding a burning red orb, with their armies behind them.">
+                <div class="slides" role="group" aria-label="Duchy of Thorns artwork"
+                     data-slides="thorns camp siege clash archers assault cave runes portal blast spirits">
+                    <img class="feature" src="assets/duchy-of-thorns-banner.jpg" width="2048" height="1000" loading="lazy"
+                         alt="A knight of the blue Duchy raises his sword against the corrupted high king, a horned giant in black armour holding a burning red orb, with their armies behind them.">
+                    <img class="slides-title" src="assets/duchy-of-thorns/title.webp" alt="" loading="lazy">
+                    <button class="slides-button previous" type="button" aria-label="Previous picture" hidden>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg>
+                    </button>
+                    <button class="slides-button next" type="button" aria-label="Next picture" hidden>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg>
+                    </button>
+                    <span class="slides-count" hidden></span>
+                </div>
                 <div class="game-body">
                     <div>
                         <div class="game-title">
@@ -623,6 +686,75 @@
             updateTheme();
         });
         updateTheme();
+
+        // The paintings of Duchy of Thorns: the next one every 10 seconds, or
+        // with the arrows, the arrow keys or a swipe. The first is the image in the page.
+        const slides = document.querySelector('.slides');
+        const paintings = ['', ...slides.dataset.slides.split(' ')];
+        const counter = slides.querySelector('.slides-count');
+        const calm = matchMedia('(prefers-reduced-motion: reduce)');
+        const SLIDE_TIME = 10000;
+        let current = 0, request = 0, timer = 0, onScreen = false;
+
+        const source = i => `assets/duchy-of-thorns/${paintings[i]}.webp`;
+        const wrap = i => (i + paintings.length) % paintings.length;
+
+        async function show(index) {
+            current = wrap(index);
+            counter.textContent = `${current + 1} / ${paintings.length}`;
+            schedule();
+            const mine = ++request;
+            let slide = null;
+            if (current > 0) {
+                slide = new Image();
+                slide.className = 'slide';
+                slide.alt = '';
+                slide.src = source(current);
+                try { await slide.decode(); } catch { return; }
+                if (mine !== request) return; // another one was chosen while this loaded
+            }
+            const old = [...slides.querySelectorAll('.slide')];
+            if (slide) {
+                slides.insertBefore(slide, slides.querySelector('.slides-title'));
+                slide.offsetWidth; // start from invisible, so it fades in
+                slide.classList.add('shown');
+            } else {
+                old.forEach(o => o.classList.remove('shown'));
+            }
+            setTimeout(() => old.forEach(o => o.remove()), 1300);
+        }
+        function schedule() {
+            clearTimeout(timer);
+            if (!onScreen || document.hidden || calm.matches) return;
+            timer = setTimeout(() => show(current + 1), SLIDE_TIME);
+            const next = wrap(current + 1);
+            if (next > 0) new Image().src = source(next); // ready when its turn comes
+        }
+
+        slides.querySelector('.previous').addEventListener('click', () => show(current - 1));
+        slides.querySelector('.next').addEventListener('click', () => show(current + 1));
+        slides.addEventListener('keydown', e => {
+            if (e.key === 'ArrowLeft') show(current - 1);
+            if (e.key === 'ArrowRight') show(current + 1);
+        });
+        let touchX = 0, touchY = 0;
+        slides.addEventListener('touchstart', e => {
+            touchX = e.changedTouches[0].clientX;
+            touchY = e.changedTouches[0].clientY;
+        }, { passive: true });
+        slides.addEventListener('touchend', e => {
+            const x = e.changedTouches[0].clientX - touchX, y = e.changedTouches[0].clientY - touchY;
+            if (Math.abs(x) > 40 && Math.abs(x) > Math.abs(y)) show(current + (x < 0 ? 1 : -1));
+        }, { passive: true });
+        // It waits while nobody can see it.
+        new IntersectionObserver(([entry]) => {
+            onScreen = entry.isIntersecting;
+            schedule();
+        }).observe(slides);
+        document.addEventListener('visibilitychange', schedule);
+        calm.addEventListener('change', schedule);
+        counter.textContent = `1 / ${paintings.length}`;
+        slides.querySelectorAll('[hidden]').forEach(e => e.hidden = false);
     </script>
 </body>
 </html>
