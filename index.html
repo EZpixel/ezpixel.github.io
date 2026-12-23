@@ -4,9 +4,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>EZpixel · Indie games</title>
-    <meta name="description" content="EZpixel is a one-person indie game studio. Our first game, Blunday, is a jumping game about a small blue cube with big dreams: Get Rich or Fall Trying.">
+    <meta name="description" content="EZpixel is a one-person indie game studio. Play Blunday, a jumping game about a small blue cube with big dreams, and meet our upcoming games: Duchy of Thorns and Spearfall.">
     <meta property="og:title" content="EZpixel · Indie games">
-    <meta property="og:description" content="Home of Blunday: a small blue cube with big dreams. Get Rich or Fall Trying.">
+    <meta property="og:description" content="Home of Blunday, and of the upcoming Duchy of Thorns and Spearfall.">
     <meta property="og:image" content="https://ezpixel.github.io/assets/blunday-feature.png">
     <meta property="og:type" content="website">
     <meta name="theme-color" content="#1a0a3c">
@@ -216,6 +216,26 @@
         .features li strong { color: var(--text); display: block; }
         .features .emoji { font-size: 22px; line-height: 1.2; }
 
+        /* ── Upcoming games ─────────────────────────────────── */
+        .section-head { text-align: center; }
+        .section-head h2 {
+            font-size: clamp(30px, 5vw, 44px);
+            text-shadow: 0 3px 0 var(--ink);
+        }
+        .section-head p { margin: 10px 0 0; color: var(--muted); }
+        .upcoming .game:last-child { margin-top: -24px; }
+        .status {
+            display: inline-block;
+            margin-top: 8px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            font-weight: 700;
+            font-size: 14px;
+        }
+        .game-body p.call { color: var(--text); font-weight: 700; }
+
         /* ── Badges strip ───────────────────────────────────── */
         .badges {
             display: flex;
@@ -270,7 +290,9 @@
             .game-body, .about { grid-template-columns: 1fr; }
             .game-body { padding: 24px; gap: 28px; }
             .badges img { width: 84px; height: 84px; }
-            nav a { margin-left: 14px; }
+            header { flex-wrap: wrap; gap: 6px 20px; }
+            nav { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+            nav a { margin-left: 0; }
             footer .links a { margin: 0 18px 0 0; }
         }
 
@@ -294,6 +316,7 @@
             <a class="brand" href="./">EZ<b>pixel</b></a>
             <nav>
                 <a href="#blunday">Blunday</a>
+                <a href="#upcoming">Upcoming</a>
                 <a href="#about">About</a>
                 <a href="#contact">Contact</a>
             </nav>
@@ -302,7 +325,7 @@
         <section class="hero">
             <p class="kicker">Independent game studio</p>
             <h1>Small games with big dreams.</h1>
-            <p class="lead">EZpixel is a one-person indie studio making bright, bouncy games
+            <p class="lead">EZpixel is a one-person indie studio making games
                 that are quick to pick up and hard to put down.</p>
         </section>
 
@@ -350,12 +373,77 @@
             <img src="assets/blunday-rich.png" width="112" height="112" alt="">
         </div>
 
+        <section class="upcoming" id="upcoming">
+            <div class="section-head">
+                <h2>Coming next</h2>
+                <p>Two new worlds are in the works.</p>
+            </div>
+
+            <article class="game" id="duchy-of-thorns">
+                <img class="feature" src="assets/duchy-of-thorns-banner.jpg" width="2048" height="1000" loading="lazy"
+                     alt="A knight of the blue Duchy raises his sword against the corrupted high king, a horned giant in black armour holding a burning red orb, with their armies behind them.">
+                <div class="game-body">
+                    <div>
+                        <div class="game-title">
+                            <div>
+                                <h2>Duchy of Thorns</h2>
+                                <p class="tagline">The last house that would not kneel</p>
+                            </div>
+                        </div>
+                        <p>For centuries the High Kingdom of Aldenrose stood united. Then evil forces corrupted the high king, and rebellion tore the realm apart.</p>
+                        <p>The Duchy of Thorns, a minor duchy, refused to obey. It gathered its last forces and fled into exile, to the far side of the kingdom, where some peace still remained. But not for long: the enemy has tracked you down, and its patrols are already attacking your camp.</p>
+                        <p class="call">Will your house survive? Will you lead your family and troops to victory, and overthrow the evil king?</p>
+                        <span class="status">In development for Android and Windows</span>
+                    </div>
+                    <ul class="features">
+                        <li><span class="emoji" aria-hidden="true">🏕️</span>
+                            <span><strong>Defend your camp</strong>Hold out against wave after wave of the king’s forces.</span></li>
+                        <li><span class="emoji" aria-hidden="true">⚔️</span>
+                            <span><strong>Choose your path</strong>Fight as a warrior, ranger or mage, and grow a shared skill tree.</span></li>
+                        <li><span class="emoji" aria-hidden="true">🛡️</span>
+                            <span><strong>Lead your troops</strong>Footmen and archers fight at your side.</span></li>
+                        <li><span class="emoji" aria-hidden="true">🌹</span>
+                            <span><strong>Take back the realm</strong>Bring the fight to the corrupted king.</span></li>
+                    </ul>
+                </div>
+            </article>
+
+            <article class="game" id="spearfall">
+                <img class="feature" src="assets/spearfall-banner.jpg" width="2048" height="1000" loading="lazy"
+                     alt="A spearfisher in a blue wetsuit glides over a coral reef towards a shark, above an open treasure chest full of gold, with a sunken ship behind.">
+                <div class="game-body">
+                    <div>
+                        <div class="game-title">
+                            <div>
+                                <h2>Spearfall</h2>
+                                <p class="tagline">Dive. Fish. Find treasure. Upgrade.</p>
+                            </div>
+                        </div>
+                        <p>The ocean is still one of the most mysterious places on Earth.</p>
+                        <p>You are a young fisherman full of dreams, trying to make a living from spearfishing. Every dive takes you a little further from the boat, and a little closer to whatever is waiting below.</p>
+                        <p class="call">You never know what the deep ocean will bring you.</p>
+                        <span class="status">In development for Android and Windows</span>
+                    </div>
+                    <ul class="features">
+                        <li><span class="emoji" aria-hidden="true">🤿</span>
+                            <span><strong>Dive</strong>Watch your air, and make it back to the boat in time.</span></li>
+                        <li><span class="emoji" aria-hidden="true">🐟</span>
+                            <span><strong>Fish</strong>From quick little sardines to things that hunt you back.</span></li>
+                        <li><span class="emoji" aria-hidden="true">💎</span>
+                            <span><strong>Find treasure</strong>The sea keeps what it takes, until you find it.</span></li>
+                        <li><span class="emoji" aria-hidden="true">🔱</span>
+                            <span><strong>Upgrade</strong>Turn your catch into better spearguns and gear.</span></li>
+                    </ul>
+                </div>
+            </article>
+        </section>
+
         <section class="about" id="about">
             <div class="panel">
                 <h3>About EZpixel</h3>
                 <p>EZpixel is an independent studio run by one developer. Design, code, art
                     direction and every last bounce are made in-house.</p>
-                <p>Blunday is our first game. More are on the way.</p>
+                <p>Blunday is our first game. Duchy of Thorns and Spearfall are on the way.</p>
             </div>
             <div class="panel" id="contact">
                 <h3>Get in touch</h3>
