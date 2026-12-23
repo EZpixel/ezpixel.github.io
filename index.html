@@ -168,6 +168,8 @@
             padding: 22px 0;
         }
         .brand {
+            display: inline-flex;
+            align-items: center;
             font-size: 28px;
             letter-spacing: 0.5px;
             text-decoration: none;
@@ -175,6 +177,7 @@
             text-shadow: 0 3px 0 var(--ink);
         }
         .brand b { color: var(--gold); }
+        .brand img { width: 48px; height: 48px; margin-right: 10px; }
         nav a {
             color: var(--muted);
             text-decoration: none;
@@ -418,6 +421,7 @@
 
         /* ── About ──────────────────────────────────────────── */
         .about {
+            --card: rgba(18, 12, 52, 0.60);
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 24px;
@@ -540,7 +544,7 @@
 
     <div class="wrap">
         <header>
-            <a class="brand" href="./">EZ<b>pixel</b></a>
+            <a class="brand" href="./"><img src="assets/favicon.png" width="48" height="48" alt="">EZ<b>pixel</b></a>
             <nav>
                 <a href="#blunday">Blunday</a>
                 <a href="#upcoming">Upcoming</a>
